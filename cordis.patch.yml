@@ -1,0 +1,25 @@
+# dsh-wave-cheaper — the peak-hour gate for DeepSeek Harness.
+
+# Applied as a bundle layer after @deepseek-ai/dsh-base and @deepseek-ai/dsh-web-app.
+# One host-plane row: the gate listens to every agent's pre-step waterfall
+# (root agents and runtime subagents alike), and the commands/tools it
+# registers are the manual override surface.
+- insert:
+    - id: wave-cheaper
+      name: dsh-wave-cheaper
+      # Peak windows follow DeepSeek's official off-peak discount schedule:
+      # https://api-docs.deepseek.com/zh-cn/quick_start/pricing/
+      # 高峰时段为北京时间 9:00 - 12:00、14:00 - 18:00（其余为空闲时段），
+      # 空闲时段价格为高峰时段价格的一半。
+      config:
+        enabled: true
+        timezone: 'Asia/Shanghai'
+        peakWindows:
+          - start: '09:00'
+            end: '12:00'
+          - start: '14:00'
+            end: '18:00'
+        wakeMessage: >-
+          【自动调度】已进入非高峰时段（DeepSeek 空闲时段价格仅为高峰时段的一半），
+          请继续执行暂停前的工作。
+        checkIntervalSeconds: 60
